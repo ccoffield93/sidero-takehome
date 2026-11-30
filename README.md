@@ -1,7 +1,7 @@
 # Fibonacci Web Service
 
-A small Go HTTP service that returns a Fibonacci number for a given 1-indexed
-position.
+A small Go HTTP service that returns the first `n` Fibonacci numbers, starting
+with `0`.
 
 ## Requirements
 
@@ -29,11 +29,11 @@ with Ctrl+C.
 
 ## API
 
-### `GET /fibonacci?n=<position>`
+### `GET /fibonacci?n=<count>`
 
-Pass the required integer query parameter `n`. Positions are 1-indexed:
-`n=1` returns `0`, `n=2` returns `1`, and `n=5` returns `3`. Supported
-positions are from `1` through `94`, inclusive.
+Pass the required integer query parameter `n`. The response contains the first
+`n` values, starting at `F(1)=0`; for example, `n=5` returns `[0, 1, 1, 2, 3]`.
+Supported sequence lengths are from `1` through `94`, inclusive.
 
 Example request:
 
@@ -44,13 +44,17 @@ curl "http://localhost:8080/fibonacci?n=5"
 Successful response:
 
 ```json
-{"result":"3"}
+{"result":[0,1,1,2,3],"resultStr":["0","1","1","2","3"]}
 ```
 
-The result is encoded as a JSON string to preserve the precision of large
-`uint64` values. A missing or non-integer `n`, or a position outside the
-supported range, returns HTTP `400` with a JSON `error` field. Requests using
-a method other than `GET` return HTTP `405`.
+`result` contains JSON integers. `resultStr` contains the exact decimal string
+for each corresponding value, in the same order. Use `resultStr` if your
+client's numeric type cannot exactly represent large integers (for example,
+JavaScript numbers above `2^53 - 1`).
+
+A missing or non-integer `n`, or a sequence length outside the supported
+range, returns HTTP `400` with a JSON `error` field. Requests using a method
+other than `GET` return HTTP `405`.
 
 ## Tests
 
@@ -67,7 +71,7 @@ Run the interactive integration script from the repository root:
 ./test/integration.sh
 ```
 
-The script builds and starts the service, then prompts for integer positions
+The script builds and starts the service, then prompts for sequence lengths
 and prints each API response. It defaults to port `8080`; pass a port as its
 first argument to choose another one:
 

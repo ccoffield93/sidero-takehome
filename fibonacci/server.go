@@ -7,10 +7,11 @@ import (
 )
 
 type FibResponse struct {
-	// Marshals as, for ex {"result": "18446744073709551615"}
-	// this is because json uint64 loses precision for large numbers
-	// (> 2^53 - 1)
-	Result uint64 `json:"result,string"`
+	// Return number and string format:
+	// json uint64 loses precision for large numbers
+	// (> 2^53 - 1) but assignment wanted number result
+	Result    []uint64 `json:"result"`
+	ResultStr []string `json:"resultStr"`
 }
 
 type ErrorResponse struct {
@@ -40,15 +41,25 @@ func fibonacciHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// retrieve (or calculate) the Fibonacci number for the given index
-	fib, err := getFibonacci(n)
-	if err != nil {
+	// Validate the requested length before using it as a slice capacity.
+	if _, err := getFibonacci(n); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: err.Error()})
 		return
 	}
 
-	resp := FibResponse{Result: fib}
+	sequence := make([]uint64, n)
+	sequenceStrings := make([]string, n)
+	for i := range sequence {
+		sequence[i], err = getFibonacci(i + 1)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(ErrorResponse{Error: err.Error()})
+			return
+		}
+		sequenceStrings[i] = strconv.FormatUint(sequence[i], 10)
+	}
+
 	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(resp)
+	_ = json.NewEncoder(w).Encode(FibResponse{Result: sequence, ResultStr: sequenceStrings})
 }
