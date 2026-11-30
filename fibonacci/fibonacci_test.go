@@ -20,8 +20,6 @@ func TestGetFibonacci(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			initFibonacci()
-
 			got, err := getFibonacci(tt.n)
 			if err != nil {
 				t.Fatalf("getFibonacci(%d) returned an unexpected error: %v", tt.n, err)
@@ -58,8 +56,6 @@ func TestGetFibonacciRejectsInvalidIndex(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			initFibonacci()
-
 			got, err := getFibonacci(tt.n)
 			if err == nil {
 				t.Fatalf("getFibonacci(%d) returned no error", tt.n)
@@ -74,23 +70,7 @@ func TestGetFibonacciRejectsInvalidIndex(t *testing.T) {
 	}
 }
 
-func TestInitFibonacci(t *testing.T) {
-	initFibonacci()
-
-	if got := fibonacciMap[1]; got != 0 {
-		t.Errorf("fibonacciMap[1] = %d, want 0", got)
-	}
-	if got := fibonacciMap[2]; got != 1 {
-		t.Errorf("fibonacciMap[2] = %d, want 1", got)
-	}
-	if len(fibonacciMap) != 2 {
-		t.Errorf("len(fibonacciMap) = %d, want 2", len(fibonacciMap))
-	}
-}
-
 func TestGetFibonacciCachesCalculatedValues(t *testing.T) {
-	initFibonacci()
-
 	got, err := getFibonacci(10)
 	if err != nil {
 		t.Fatalf("getFibonacci(10) returned an unexpected error: %v", err)
