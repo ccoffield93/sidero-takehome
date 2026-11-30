@@ -4,7 +4,8 @@ import "errors"
 
 var fibonacciMap map[int]uint64
 
-func initFibonacci() {
+// run init automatically before main()
+func init() {
 	fibonacciMap = make(map[int]uint64)
 	fibonacciMap[1] = 0
 	fibonacciMap[2] = 1

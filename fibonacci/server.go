@@ -48,8 +48,15 @@ func fibonacciHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: Right now we just hand back , we need to do fibonacci calculation
-	resp := FibResponse{Result: uint64(*req.N + 1)}
+	// retrieve (or calculate) the Fibonacci number for the given index
+	fib, err := getFibonacci(*req.N)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: err.Error()})
+		return
+	}
+
+	resp := FibResponse{Result: fib}
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(resp)
 }
