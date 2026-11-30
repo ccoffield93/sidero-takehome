@@ -6,7 +6,7 @@ position.
 ## Requirements
 
 - Go (version declared in [`fibonacci/go.mod`](./fibonacci/go.mod))
-- `curl` for the example API request and interactive integration script
+- `curl` for the interactive integration script
 
 ## Run the service
 
@@ -29,18 +29,16 @@ with Ctrl+C.
 
 ## API
 
-### `POST /fibonacci`
+### `GET /fibonacci?n=<position>`
 
-Send a JSON object with the required integer field `n`. Positions are
-1-indexed: `n: 1` returns `0`, `n: 2` returns `1`, and `n: 5` returns `3`.
-Supported positions are from `1` through `94`, inclusive.
+Pass the required integer query parameter `n`. Positions are 1-indexed:
+`n=1` returns `0`, `n=2` returns `1`, and `n=5` returns `3`. Supported
+positions are from `1` through `94`, inclusive.
 
 Example request:
 
 ```bash
-curl -X POST http://localhost:8080/fibonacci \
-  -H "Content-Type: application/json" \
-  -d '{"n":5}'
+curl "http://localhost:8080/fibonacci?n=5"
 ```
 
 Successful response:
@@ -50,9 +48,9 @@ Successful response:
 ```
 
 The result is encoded as a JSON string to preserve the precision of large
-`uint64` values. Invalid JSON, a missing or non-integer `n`, or a position
-outside the supported range returns HTTP `400` with a JSON `error` field.
-Requests using a method other than `POST` return HTTP `405`.
+`uint64` values. A missing or non-integer `n`, or a position outside the
+supported range, returns HTTP `400` with a JSON `error` field. Requests using
+a method other than `GET` return HTTP `405`.
 
 ## Tests
 

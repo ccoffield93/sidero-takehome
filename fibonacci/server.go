@@ -3,14 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 )
-
-type FibRequest struct {
-	// using a pointer distinguishes between a missing "n" field (nil)
-	// and an explicit "n": 0 (0), so 0 is handled properly rather than
-	// rejected as missing.
-	N *int `json:"n"`
-}
 
 type FibResponse struct {
 	// Marshals as, for ex {"result": "18446744073709551615"}
@@ -26,30 +20,28 @@ type ErrorResponse struct {
 func fibonacciHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	if r.Method != http.MethodPost {
+	if r.Method != http.MethodGet {
 		w.WriteHeader(http.StatusMethodNotAllowed)
-		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: "method not allowed; use POST"})
+		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: "method not allowed; use GET"})
 		return
 	}
 
-	var req FibRequest
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-
-	if err := decoder.Decode(&req); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: "invalid JSON payload"})
-		return
-	}
-
-	if req.N == nil {
+	nValues, exists := r.URL.Query()["n"]
+	if !exists || len(nValues) == 0 {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: "field 'n' is required and must be an integer"})
 		return
 	}
 
+	n, err := strconv.Atoi(nValues[0])
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: "field 'n' must be an integer"})
+		return
+	}
+
 	// retrieve (or calculate) the Fibonacci number for the given index
-	fib, err := getFibonacci(*req.N)
+	fib, err := getFibonacci(n)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(ErrorResponse{Error: err.Error()})

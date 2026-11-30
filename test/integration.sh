@@ -54,7 +54,7 @@ server_pid=$!
 # Wait for the server to become available before prompting for input.
 ready=false
 for _ in {1..50}; do
-	if curl --silent --output /dev/null "http://127.0.0.1:$port/fibonacci"; then
+	if curl --silent --output /dev/null "http://127.0.0.1:$port/fibonacci?n=1"; then
 		ready=true
 		break
 	fi
@@ -70,21 +70,15 @@ fi
 echo "Fibonacci server running at http://127.0.0.1:$port/fibonacci"
 echo "Press CTRL+C to stop the server."
 
-# Read integers repeatedly, then send each value to the Fibonacci API.
+# Read values repeatedly, then send each value to the Fibonacci API.
 while true; do
 	if ! read -r -p "Enter a number (n): " number; then
 		echo
 		exit 0
 	fi
 
-	if [[ ! "$number" =~ ^-?[0-9]+$ ]]; then
-		echo "Error: enter an integer."
-		continue
-	fi
-
-	curl --silent --show-error \
-		-H "Content-Type: application/json" \
-		-d "{\"n\":$number}" \
+	curl --silent --show-error --get \
+		--data-urlencode "n=$number" \
 		"http://127.0.0.1:$port/fibonacci"
 	echo
 
