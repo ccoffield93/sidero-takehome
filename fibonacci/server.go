@@ -6,11 +6,17 @@ import (
 )
 
 type FibRequest struct {
+	// using a pointer distinguishes between a missing "n" field (nil)
+	// and an explicit "n": 0 (0), so 0 is handled properly rather than
+	// rejected as missing.
 	N *int `json:"n"`
 }
 
 type FibResponse struct {
-	Result int `json:"result"`
+	// Marshals as, for ex {"result": "18446744073709551615"}
+	// this is because json uint64 loses precision for large numbers
+	// (> 2^53 - 1)
+	Result uint64 `json:"result,string"`
 }
 
 type ErrorResponse struct {
@@ -42,7 +48,8 @@ func fibonacciHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := FibResponse{Result: *req.N + 1}
+	// TODO: Right now we just hand back , we need to do fibonacci calculation
+	resp := FibResponse{Result: uint64(*req.N + 1)}
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(resp)
 }
