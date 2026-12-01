@@ -1,7 +1,7 @@
 # Fibonacci Web Service
 
 A small Go HTTP service that returns the first `n` Fibonacci numbers, starting
-with `0`.
+with `F(1)=0`.
 
 ## Requirements
 
